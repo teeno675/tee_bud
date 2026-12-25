@@ -1,0 +1,1078 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b0c">
+  <title>Tiny Teddy Entertainment Budget</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0b0c;
+      --panel: #141416;
+      --panel-2: #1c1c1f;
+      --panel-3: #252528;
+      --text: #f5f2ea;
+      --muted: #a49f93;
+      --line: #302e28;
+      --purple: #d9b45c;
+      --teal: #c7a867;
+      --coral: #df8f75;
+      --yellow: #e7c66e;
+      --green: #b0c69a;
+      --danger: #ff8c91;
+      --shadow: 0 14px 34px rgba(5, 4, 12, .18);
+      --radius: 18px;
+    }
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #f7f5ef;
+      --panel: #fffefa;
+      --panel-2: #f2eee3;
+      --panel-3: #e9e3d5;
+      --text: #28251d;
+      --muted: #817965;
+      --line: #e8e1d1;
+      --purple: #98731f;
+      --teal: #89703b;
+      --coral: #b65b42;
+      --yellow: #9a7722;
+      --green: #527846;
+      --danger: #b3443d;
+      --shadow: 0 12px 32px rgba(41, 32, 65, .07);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.55 "DM Sans", sans-serif;
+      min-height: 100vh;
+      transition: background .2s, color .2s;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    .app-shell { min-height: 100vh; }
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      left: 0;
+      padding: 26px 17px 18px;
+      position: fixed;
+      top: 0;
+      width: 248px;
+      z-index: 5;
+    }
+    .brand { align-items: center; display: flex; gap: 12px; padding: 2px 9px 30px; }
+    .brand-mark {
+      align-items: center;
+      background: linear-gradient(145deg, #e5c879, #b58d34);
+      border-radius: 14px;
+      box-shadow: 0 7px 18px rgba(217, 180, 92, .2);
+      color: #17140d;
+      display: flex;
+      font: 800 13px Manrope, sans-serif;
+      height: 42px;
+      justify-content: center;
+      width: 42px;
+    }
+    .brand strong { display: block; font: 800 14px/1.25 Manrope, sans-serif; letter-spacing: -.35px; }
+    .brand span { color: var(--muted); display: block; font-size: 11px; margin-top: 3px; }
+    .nav-label { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: 1.25px; padding: 2px 12px 10px; text-transform: uppercase; }
+    .nav-list { display: grid; gap: 5px; }
+    .nav-link {
+      align-items: center;
+      background: transparent;
+      border: 0;
+      border-radius: 11px;
+      color: var(--muted);
+      display: flex;
+      gap: 12px;
+      padding: 11px 12px;
+      text-align: left;
+      transition: .18s ease;
+      width: 100%;
+    }
+    .nav-link:hover { background: var(--panel-2); color: var(--text); }
+    .nav-link.active { background: rgba(217, 180, 92, .12); color: var(--purple); font-weight: 700; }
+    .nav-icon { font-size: 16px; text-align: center; width: 19px; }
+    .sidebar-bottom { margin-top: auto; }
+    .offline-note { background: var(--panel-2); border: 1px solid var(--line); border-radius: 13px; color: var(--muted); font-size: 11px; padding: 13px; }
+    .offline-note b { color: var(--teal); display: block; font-size: 12px; margin-bottom: 3px; }
+    .profile { align-items: center; border-top: 1px solid var(--line); display: flex; gap: 10px; margin-top: 18px; padding: 17px 6px 0; }
+    .avatar { align-items: center; background: #d9b45c; border-radius: 50%; color: #17140d; display: flex; font: 800 10px Manrope, sans-serif; height: 35px; justify-content: center; width: 35px; }
+    [data-theme="light"] .avatar { background: #ead8a5; color: #614b19; }
+    .profile b { display: block; font-size: 12px; }
+    .profile small { color: var(--muted); font-size: 10px; }
+    .main { margin-left: 248px; min-height: 100vh; padding: 30px 38px 56px; }
+    .topbar { align-items: center; display: flex; justify-content: space-between; margin: 0 auto 28px; max-width: 1320px; }
+    .eyebrow { color: var(--muted); font-size: 12px; margin-bottom: 3px; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { font: 800 clamp(22px, 3vw, 29px)/1.25 Manrope, sans-serif; letter-spacing: -.8px; margin-bottom: 0; }
+    h2 { font: 750 17px/1.35 Manrope, sans-serif; letter-spacing: -.3px; margin: 0; }
+    h3 { font: 700 14px/1.4 Manrope, sans-serif; margin: 0; }
+    .top-actions { align-items: center; display: flex; gap: 10px; }
+    .today-pill { background: var(--panel); border: 1px solid var(--line); border-radius: 11px; color: var(--muted); font-size: 12px; padding: 9px 13px; }
+    .icon-button, .button {
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      display: inline-flex;
+      gap: 8px;
+      justify-content: center;
+      min-height: 39px;
+      padding: 9px 13px;
+      transition: transform .15s, background .15s;
+    }
+    .icon-button { min-width: 40px; padding: 8px; }
+    .button:hover, .icon-button:hover { background: var(--panel-2); transform: translateY(-1px); }
+    .button.primary { background: #d2ad57; border-color: #d2ad57; color: #17140d; font-weight: 700; }
+    .button.primary:hover { background: #e1c273; }
+    .button.subtle { background: transparent; }
+    .button.danger { color: var(--danger); }
+    .button.small { font-size: 12px; min-height: 33px; padding: 6px 10px; }
+    .view { display: none; margin: 0 auto; max-width: 1320px; }
+    .view.active { display: block; }
+    .section-heading { align-items: center; display: flex; gap: 18px; justify-content: space-between; margin-bottom: 20px; }
+    .section-heading p { color: var(--muted); font-size: 12px; margin: 5px 0 0; }
+    .grid { display: grid; gap: 16px; }
+    .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 17px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .stat-card { min-height: 139px; overflow: hidden; padding: 18px 20px; position: relative; }
+    .stat-card::after { border-radius: 50%; content: ""; height: 92px; opacity: .14; position: absolute; right: -22px; top: -32px; width: 92px; }
+    .stat-card.balance::after { background: var(--purple); }
+    .stat-card.income::after { background: var(--teal); }
+    .stat-card.expense::after { background: var(--coral); }
+    .stat-card.savings::after { background: var(--yellow); }
+    .stat-label { color: var(--muted); font-size: 12px; font-weight: 600; }
+    .stat-value { font: 800 clamp(20px, 2.5vw, 27px)/1.2 Manrope, sans-serif; letter-spacing: -.8px; margin: 13px 0 8px; }
+    .stat-foot { color: var(--muted); font-size: 11px; }
+    .stat-foot.positive { color: var(--teal); }
+    .dashboard-grid { grid-template-columns: minmax(0, 1.7fr) minmax(270px, 1fr); margin-bottom: 17px; }
+    .card-pad { padding: 20px; }
+    .card-title-row { align-items: flex-start; display: flex; justify-content: space-between; }
+    .card-subtitle { color: var(--muted); font-size: 11px; margin-top: 4px; }
+    .period-select, .field input, .field select, .field textarea, .toolbar input, .toolbar select {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      color: var(--text);
+      outline: 0;
+      padding: 9px 11px;
+      width: 100%;
+    }
+    .period-select { font-size: 11px; padding: 7px 9px; width: auto; }
+    input:focus, select:focus, textarea:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(217, 180, 92, .12); }
+    .chart-wrap { height: 235px; margin-top: 18px; position: relative; }
+    .chart-wrap canvas { height: 100%; width: 100%; }
+    .comparison { display: grid; gap: 17px; margin-top: 24px; }
+    .compare-line { display: flex; justify-content: space-between; margin-bottom: 7px; }
+    .compare-line span:first-child { color: var(--muted); font-size: 12px; }
+    .compare-line strong { font-size: 12px; }
+    .progress { background: var(--panel-3); border-radius: 30px; height: 7px; overflow: hidden; }
+    .progress > span { background: var(--purple); border-radius: inherit; display: block; height: 100%; transition: width .25s; width: 0; }
+    .progress.teal > span { background: var(--teal); }
+    .progress.coral > span { background: var(--coral); }
+    .category-breakdown { margin-top: 20px; }
+    .category-row { align-items: center; display: grid; gap: 10px; grid-template-columns: 9px minmax(0, 1fr) auto; margin-top: 13px; }
+    .dot { background: var(--purple); border-radius: 50%; height: 8px; width: 8px; }
+    .category-row span { font-size: 11px; }
+    .category-row span:nth-child(2) { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .category-row strong { font-size: 11px; }
+    .lower-grid { grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); }
+    .transaction-list { display: grid; }
+    .transaction-row { align-items: center; border-bottom: 1px solid var(--line); display: grid; gap: 12px; grid-template-columns: 38px minmax(0, 1fr) auto; padding: 13px 0; }
+    .transaction-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .transaction-icon { align-items: center; background: var(--panel-2); border-radius: 11px; display: flex; font-size: 16px; height: 38px; justify-content: center; width: 38px; }
+    .transaction-main { min-width: 0; }
+    .transaction-main b { display: block; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .transaction-main small { color: var(--muted); display: block; font-size: 10px; margin-top: 2px; }
+    .transaction-amount { font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .transaction-amount.income { color: var(--teal); }
+    .transaction-amount.expense { color: var(--coral); }
+    .empty-state { color: var(--muted); font-size: 12px; padding: 25px 8px; text-align: center; }
+    .budget-alert { align-items: flex-start; background: rgba(246, 217, 139, .09); border: 1px solid rgba(246, 217, 139, .2); border-radius: 13px; color: var(--yellow); display: flex; font-size: 12px; gap: 10px; margin-bottom: 16px; padding: 12px 14px; }
+    .budget-alert.over { background: rgba(255, 140, 145, .1); border-color: rgba(255, 140, 145, .2); color: var(--danger); }
+    .toolbar { align-items: center; display: flex; flex-wrap: wrap; gap: 9px; }
+    .toolbar input, .toolbar select { max-width: 190px; padding: 8px 10px; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; min-width: 740px; width: 100%; }
+    th { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .7px; padding: 12px 13px; text-align: left; text-transform: uppercase; }
+    td { border-top: 1px solid var(--line); font-size: 12px; padding: 13px; vertical-align: middle; }
+    .type-badge { border-radius: 30px; display: inline-block; font-size: 10px; font-weight: 700; padding: 4px 8px; }
+    .type-badge.income { background: rgba(113, 217, 197, .12); color: var(--teal); }
+    .type-badge.expense { background: rgba(255, 158, 145, .12); color: var(--coral); }
+    .table-actions { display: flex; gap: 6px; }
+    .table-actions button { background: transparent; border: 0; color: var(--muted); padding: 4px 6px; }
+    .table-actions button:hover { color: var(--purple); }
+    .budget-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .budget-card { padding: 21px; }
+    .budget-card + .budget-card { margin-top: 17px; }
+    .budget-card h2 { margin-bottom: 4px; }
+    .budget-card > p { color: var(--muted); font-size: 11px; margin-bottom: 18px; }
+    .budget-form-grid { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+    .budget-input-row { align-items: center; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr) 130px; margin-top: 11px; }
+    .budget-input-row label { color: var(--muted); font-size: 12px; }
+    .budget-input-row.overall { border-bottom: 1px solid var(--line); margin: 0 0 14px; padding-bottom: 15px; }
+    .budget-input-row.overall label { color: var(--text); font-weight: 700; }
+    .budget-input-row input { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; color: var(--text); padding: 8px 9px; text-align: right; width: 100%; }
+    .budget-usage { margin: 10px 0 5px; }
+    .budget-usage small { color: var(--muted); display: block; font-size: 10px; margin-top: 5px; }
+    .budget-status { border-radius: 8px; font-size: 10px; font-weight: 700; padding: 4px 8px; }
+    .budget-status.ok { background: rgba(131, 221, 177, .12); color: var(--green); }
+    .budget-status.warn { background: rgba(246, 217, 139, .12); color: var(--yellow); }
+    .budget-status.over { background: rgba(255, 140, 145, .12); color: var(--danger); }
+    .report-grid { grid-template-columns: minmax(0, 1.3fr) minmax(290px, .8fr); }
+    .report-grid .card { min-height: 340px; }
+    .report-stats { grid-template-columns: repeat(3, 1fr); margin-bottom: 16px; }
+    .report-stat { padding: 17px; }
+    .report-stat span { color: var(--muted); display: block; font-size: 11px; }
+    .report-stat strong { display: block; font: 750 19px Manrope, sans-serif; margin-top: 8px; }
+    .settings-grid { grid-template-columns: minmax(0, 1fr) minmax(270px, .8fr); }
+    .settings-card { padding: 21px; }
+    .settings-card + .settings-card { margin-top: 16px; }
+    .settings-card h2 { margin-bottom: 6px; }
+    .settings-card > p { color: var(--muted); font-size: 11px; margin-bottom: 19px; }
+    .field { display: grid; gap: 6px; margin-bottom: 14px; }
+    .field label { color: var(--muted); font-size: 11px; font-weight: 600; }
+    .field textarea { min-height: 88px; resize: vertical; }
+    .setting-row { align-items: center; border-top: 1px solid var(--line); display: flex; gap: 15px; justify-content: space-between; padding: 14px 0; }
+    .setting-row b { display: block; font-size: 12px; }
+    .setting-row small { color: var(--muted); display: block; font-size: 10px; margin-top: 3px; }
+    .toggle { accent-color: #c39b43; height: 18px; width: 35px; }
+    .danger-zone { border-color: rgba(255, 140, 145, .26); }
+    .category-settings { display: grid; gap: 8px; }
+    .category-chip { align-items: center; background: var(--panel-2); border-radius: 9px; display: flex; font-size: 11px; justify-content: space-between; padding: 8px 10px; }
+    .category-chip button { background: none; border: 0; color: var(--muted); font-size: 15px; }
+    .modal-backdrop { align-items: center; background: rgba(8, 7, 14, .72); display: none; inset: 0; justify-content: center; padding: 18px; position: fixed; z-index: 10; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 25px 80px rgba(0,0,0,.35); max-height: 94vh; max-width: 610px; overflow: auto; padding: 23px; width: 100%; }
+    .modal-header { align-items: center; display: flex; justify-content: space-between; margin-bottom: 18px; }
+    .modal-header h2 { font-size: 19px; }
+    .form-grid { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+    .field.full { grid-column: 1 / -1; }
+    .field input[type="file"] { padding: 8px; }
+    .form-footer { display: flex; gap: 9px; justify-content: flex-end; margin-top: 8px; }
+    .receipt-preview { border-radius: 9px; display: block; margin-top: 8px; max-height: 140px; max-width: 100%; }
+    .toast { background: var(--text); border-radius: 11px; bottom: 22px; box-shadow: var(--shadow); color: var(--bg); font-size: 12px; font-weight: 600; left: 50%; opacity: 0; padding: 11px 16px; pointer-events: none; position: fixed; transform: translate(-50%, 10px); transition: .2s; z-index: 20; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .hidden { display: none !important; }
+    .mobile-menu { display: none; }
+    @media(max-width: 1100px) {
+      .main { padding: 25px 25px 45px; }
+      .sidebar { width: 220px; }
+      .main { margin-left: 220px; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .dashboard-grid { grid-template-columns: minmax(0, 1.35fr) minmax(245px, 1fr); }
+    }
+    @media(max-width: 800px) {
+      .sidebar { bottom: auto; height: auto; padding: 10px 14px; position: sticky; top: 0; width: 100%; }
+      .brand { padding: 2px 3px 9px; }
+      .brand-mark { border-radius: 11px; height: 36px; width: 36px; }
+      .brand strong { font-size: 12px; }
+      .brand span { font-size: 10px; margin-top: 1px; }
+      .sidebar .nav-label, .sidebar-bottom { display: none; }
+      .nav-list { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 1px; }
+      .nav-link { flex: 0 0 auto; font-size: 11px; gap: 6px; padding: 8px 10px; width: auto; }
+      .nav-icon { font-size: 13px; width: auto; }
+      .main { margin-left: 0; padding: 21px 17px 38px; }
+      .topbar { margin-bottom: 22px; }
+      .today-pill { display: none; }
+      .dashboard-grid, .lower-grid, .report-grid, .settings-grid { grid-template-columns: 1fr; }
+      .lower-grid > .card + .card, .settings-grid > div + div { margin-top: 16px; }
+      .budget-grid { grid-template-columns: 1fr; }
+    }
+    @media(max-width: 520px) {
+      .main { padding-left: 13px; padding-right: 13px; }
+      .topbar { align-items: flex-start; }
+      .section-heading { align-items: flex-start; flex-direction: column; }
+      .stats-grid { gap: 10px; }
+      .stat-card { min-height: 123px; padding: 14px; }
+      .stat-value { font-size: 20px; margin: 10px 0 5px; }
+      .card-pad { padding: 16px; }
+      .form-grid, .budget-form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .budget-input-row { grid-template-columns: minmax(0, 1fr) 110px; }
+      .report-stats { gap: 8px; grid-template-columns: 1fr; }
+      .report-stat { padding: 12px 14px; }
+      .report-stat strong { font-size: 16px; margin-top: 3px; }
+      .chart-wrap { height: 210px; }
+      .top-actions .button { font-size: 11px; padding: 8px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">TT</div>
+        <div><strong>Tiny Teddy</strong><span>Entertainment Budget</span></div>
+      </div>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-link active" data-view="dashboard"><span class="nav-icon">⌂</span>Dashboard</button>
+        <button class="nav-link" data-view="transactions"><span class="nav-icon">↕</span>Transactions</button>
+        <button class="nav-link" data-view="budgets"><span class="nav-icon">▤</span>Budgets</button>
+        <button class="nav-link" data-view="reports"><span class="nav-icon">▥</span>Reports</button>
+        <button class="nav-link" data-view="settings"><span class="nav-icon">⚙</span>Settings</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="offline-note"><b>● Your data stays yours</b>Saved on this device. No account or connection needed.</div>
+        <div class="profile"><div class="avatar">TT</div><div><b>Tiny Teddy</b><small>Personal workspace</small></div></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow" id="today-label"></div><h1 id="page-title">Your money, at a glance</h1></div>
+        <div class="top-actions">
+          <span class="today-pill" id="currency-pill">PGK · Kina</span>
+          <button class="icon-button" id="theme-toggle" aria-label="Toggle light and dark mode" title="Toggle theme">☼</button>
+          <button class="button primary" id="quick-add"><span>＋</span> Add transaction</button>
+        </div>
+      </header>
+
+      <section class="view active" id="view-dashboard">
+        <div id="dashboard-alerts"></div>
+        <div class="grid stats-grid">
+          <article class="card stat-card balance"><div class="stat-label">Current balance <span title="Totals use your default currency only">ⓘ</span></div><div class="stat-value" id="stat-balance">PGK 0.00</div><div class="stat-foot" id="balance-foot">Your starting point — add a transaction</div></article>
+          <article class="card stat-card income"><div class="stat-label">Income this month</div><div class="stat-value" id="stat-income">PGK 0.00</div><div class="stat-foot" id="income-foot">0 transactions</div></article>
+          <article class="card stat-card expense"><div class="stat-label">Expenses this month</div><div class="stat-value" id="stat-expense">PGK 0.00</div><div class="stat-foot" id="expense-foot">0 transactions</div></article>
+          <article class="card stat-card savings"><div class="stat-label">Net this week</div><div class="stat-value" id="stat-week">PGK 0.00</div><div class="stat-foot" id="week-foot">Income minus expenses</div></article>
+        </div>
+        <div class="grid dashboard-grid">
+          <article class="card card-pad">
+            <div class="card-title-row"><div><h2>Income vs expenses</h2><div class="card-subtitle">A little snapshot of your cash flow</div></div>
+              <select class="period-select" id="dashboard-period" aria-label="Chart period"><option value="6">Last 6 months</option><option value="12">Last 12 months</option></select>
+            </div>
+            <div class="chart-wrap"><canvas id="income-chart" aria-label="Income and expenses chart"></canvas></div>
+          </article>
+          <article class="card card-pad">
+            <div class="card-title-row"><div><h2>Budget check-in</h2><div class="card-subtitle">This month's spending pace</div></div><span>🌱</span></div>
+            <div id="dashboard-budget" class="comparison"></div>
+            <div class="category-breakdown" id="dashboard-categories"></div>
+          </article>
+        </div>
+        <div class="grid lower-grid">
+          <article class="card card-pad">
+            <div class="card-title-row"><div><h2>Recent transactions</h2><div class="card-subtitle">The latest from your business</div></div><button class="button small subtle" data-goto="transactions">See all →</button></div>
+            <div class="transaction-list" id="recent-list"></div>
+          </article>
+          <article class="card card-pad">
+            <div class="card-title-row"><div><h2>This week</h2><div class="card-subtitle" id="week-range"></div></div><span>✨</span></div>
+            <div class="comparison" id="week-summary"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="view-transactions">
+        <div class="section-heading"><div><h2>Transactions</h2><p>Every gig, tip, and little business expense.</p></div><button class="button primary" id="add-transaction">＋ Add transaction</button></div>
+        <article class="card card-pad">
+          <div class="toolbar" style="margin-bottom:14px">
+            <input id="transaction-search" type="search" placeholder="Search notes or category…" aria-label="Search transactions">
+            <select id="transaction-filter" aria-label="Filter by type"><option value="all">All types</option><option value="income">Income</option><option value="expense">Expenses</option></select>
+            <select id="transaction-sort" aria-label="Sort transactions"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="largest">Largest first</option></select>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>Transaction</th><th>Type</th><th>Date</th><th>Amount</th><th>Receipt</th><th>Actions</th></tr></thead><tbody id="transaction-table"></tbody></table></div>
+          <div id="transaction-empty" class="empty-state hidden">No transactions yet. Your ledger is ready when you are. ✨</div>
+        </article>
+      </section>
+
+      <section class="view" id="view-budgets">
+        <div class="section-heading"><div><h2>Budgets</h2><p>Set a gentle spending plan. Everything starts at zero.</p></div><span class="today-pill" id="budget-currency">PGK</span></div>
+        <div class="grid budget-grid">
+          <div>
+            <article class="card budget-card"><h2>Weekly budget</h2><p>Your spending limit from Monday to Sunday.</p><div id="weekly-budget-fields"></div><button class="button primary" data-save-budget="weekly" style="margin-top:17px">Save weekly budget</button></article>
+            <article class="card budget-card"><h2>Monthly budget</h2><p>Your spending limit for the calendar month.</p><div id="monthly-budget-fields"></div><button class="button primary" data-save-budget="monthly" style="margin-top:17px">Save monthly budget</button></article>
+          </div>
+          <div>
+            <article class="card budget-card"><div class="card-title-row"><div><h2>Monthly spending</h2><p style="margin-bottom:12px">Progress against your budget</p></div><span>💜</span></div><div id="budget-overview"></div></article>
+            <article class="card budget-card"><h2>How budget alerts work</h2><p>We'll give you a heads-up when you use 80% of a budget, and a clear warning if you go over. Category budgets are included too.</p><div class="budget-alert" style="margin:0">💡 Only expenses in your default currency count toward your budget totals. No exchange rates are assumed.</div></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-reports">
+        <div class="section-heading"><div><h2>Reports</h2><p>See how your Tiny Teddy money is moving.</p></div><div class="toolbar"><button class="button" id="export-csv">↓ Export CSV</button><button class="button primary" id="export-pdf">↓ Export PDF</button></div></div>
+        <div class="grid report-stats">
+          <article class="card report-stat"><span>Income this month</span><strong id="report-income">PGK 0.00</strong></article>
+          <article class="card report-stat"><span>Expenses this month</span><strong id="report-expense">PGK 0.00</strong></article>
+          <article class="card report-stat"><span>Net this month</span><strong id="report-net">PGK 0.00</strong></article>
+        </div>
+        <div class="grid report-grid">
+          <article class="card card-pad"><div class="card-title-row"><div><h2>Monthly overview</h2><div class="card-subtitle">Income and expense totals by month</div></div></div><div class="chart-wrap" style="height:270px"><canvas id="monthly-chart" aria-label="Monthly overview chart"></canvas></div></article>
+          <article class="card card-pad"><div class="card-title-row"><div><h2>Spending by category</h2><div class="card-subtitle">This month's expenses</div></div></div><div class="chart-wrap" style="height:220px"><canvas id="category-chart" aria-label="Spending by category chart"></canvas></div><div id="report-category-legend"></div></article>
+        </div>
+      </section>
+
+      <section class="view" id="view-settings">
+        <div class="section-heading"><div><h2>Settings</h2><p>Your workspace, your rules.</p></div></div>
+        <div class="grid settings-grid">
+          <div>
+            <article class="card settings-card"><h2>Preferences</h2><p>Make the app feel like yours.</p>
+              <div class="field"><label for="default-currency">Default currency</label><input id="default-currency" maxlength="3" placeholder="PGK" autocomplete="off"><small style="color:var(--muted)">Three-letter currency code. Transactions can use a different currency.</small></div>
+              <div class="setting-row"><div><b>Dark mode</b><small>Easy on the eyes, even after a late gig.</small></div><input type="checkbox" class="toggle" id="theme-setting" aria-label="Enable dark mode"></div>
+              <button class="button primary" id="save-settings">Save preferences</button>
+            </article>
+            <article class="card settings-card"><h2>Categories</h2><p>Keep your income and spending organized.</p>
+              <div class="field"><label for="new-category-type">Add a category</label><select id="new-category-type"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+              <div class="field"><label for="new-category-name">Category name</label><input id="new-category-name" maxlength="40" placeholder="e.g. Costume hire"></div>
+              <button class="button" id="add-category">＋ Add category</button>
+              <div class="category-settings" id="category-settings" style="margin-top:16px"></div>
+            </article>
+          </div>
+          <div>
+            <article class="card settings-card"><h2>Data & backups</h2><p>Your records are stored only in this browser on this device. Export a backup to keep a copy safe.</p>
+              <div class="setting-row"><div><b>Export backup</b><small>Download all transactions, budgets, and settings as JSON.</small></div><button class="button small" id="export-json">Export</button></div>
+              <div class="setting-row"><div><b>Import backup</b><small>Restore data from a Tiny Teddy JSON backup.</small></div><label class="button small" for="import-json">Choose file</label><input class="hidden" type="file" id="import-json" accept="application/json,.json"></div>
+              <div class="setting-row"><div><b>Storage used</b><small id="storage-used">Calculating…</small></div></div>
+            </article>
+            <article class="card settings-card danger-zone"><h2>Clear all data</h2><p>This permanently removes all your transactions, budgets, receipts, and categories from this browser. Export a backup first if you want to keep it.</p><button class="button danger" id="clear-data">Clear all data</button></article>
+            <div class="card settings-card"><h2>Works offline</h2><p style="margin:8px 0 0">The app is a standalone HTML file. After opening it once, keep the file on your device and open it any time. Your entries remain in this browser's local storage. Charts and PDF downloads use optional CDN libraries; when offline, charts use built-in drawing and PDF export opens the browser's Save as PDF dialog.</p></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="transaction-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div class="modal-header"><h2 id="modal-title">Add transaction</h2><button class="icon-button" type="button" id="close-modal" aria-label="Close">×</button></div>
+      <form id="transaction-form">
+        <input type="hidden" id="edit-id">
+        <div class="form-grid">
+          <div class="field"><label for="transaction-type">Type</label><select id="transaction-type" required><option value="income">Income</option><option value="expense">Expense</option></select></div>
+          <div class="field"><label for="transaction-amount">Amount</label><input id="transaction-amount" type="number" min="0.01" step="0.01" required placeholder="0.00"></div>
+          <div class="field"><label for="transaction-currency">Currency</label><input id="transaction-currency" maxlength="3" required placeholder="PGK"></div>
+          <div class="field"><label for="transaction-category">Category</label><select id="transaction-category" required></select></div>
+          <div class="field"><label for="transaction-date">Date</label><input id="transaction-date" type="date" required></div>
+          <div class="field"><label for="recurring-frequency">Recurring</label><select id="recurring-frequency"><option value="">No recurrence</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></div>
+          <div class="field full"><label for="transaction-notes">Notes</label><textarea id="transaction-notes" maxlength="300" placeholder="What was this for?"></textarea></div>
+          <div class="field full"><label for="transaction-receipt">Receipt image (optional, max 2 MB)</label><input id="transaction-receipt" type="file" accept="image/*"><img class="receipt-preview hidden" id="receipt-preview" alt="Receipt preview"></div>
+        </div>
+        <div class="form-footer"><button class="button" type="button" id="cancel-modal">Cancel</button><button class="button primary" type="submit">Save transaction</button></div>
+      </form>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    "use strict";
+    (() => {
+      const STORAGE_KEY = "tinyTeddyBudget.v1";
+      const DEFAULTS = {
+        transactions: [],
+        budgets: { weekly: { overall: 0, categories: {} }, monthly: { overall: 0, categories: {} } },
+        settings: { currency: "PGK", theme: "dark" },
+        categories: {
+          income: ["Gig Payment", "Tips", "Booking Fee", "Other Income"],
+          expense: ["Travel / Transport", "Equipment / Gear", "Food & Drinks", "Marketing / Promotion", "Venue / Hire", "Software / Subscriptions", "Other Expense"]
+        }
+      };
+      const palette = ["#d9b45c", "#c7a867", "#e7c66e", "#a88943", "#dfc786", "#b79c5b", "#e0cc9a", "#8e7134"];
+      let state = loadState();
+      let charts = {};
+      let currentReceipt = "";
+      let toastTimer;
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+      const money = (amount, currency = state.settings.currency) => {
+        try { return new Intl.NumberFormat(undefined, { style: "currency", currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(amount) || 0); }
+        catch { return `${currency} ${(Number(amount) || 0).toFixed(2)}`; }
+      };
+      const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+      const localDateString = date => {
+        const d = new Date(date);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      };
+      const today = () => localDateString(new Date());
+      const parseDate = value => new Date(`${value}T12:00:00`);
+      const transactionCurrency = txn => (txn.currency || state.settings.currency).toUpperCase();
+      function freshDefaults() { return JSON.parse(JSON.stringify(DEFAULTS)); }
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (!saved) return freshDefaults();
+          const parsed = JSON.parse(saved);
+          const defaults = freshDefaults();
+          return {
+            ...defaults, ...parsed,
+            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+            settings: { ...defaults.settings, ...(parsed.settings || {}) },
+            budgets: {
+              weekly: { ...defaults.budgets.weekly, ...(parsed.budgets?.weekly || {}), categories: { ...(parsed.budgets?.weekly?.categories || {}) } },
+              monthly: { ...defaults.budgets.monthly, ...(parsed.budgets?.monthly || {}), categories: { ...(parsed.budgets?.monthly?.categories || {}) } }
+            },
+            categories: { income: parsed.categories?.income || defaults.categories.income, expense: parsed.categories?.expense || defaults.categories.expense }
+          };
+        } catch (error) {
+          console.error("Could not load Tiny Teddy data:", error);
+          return freshDefaults();
+        }
+      }
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+        catch (error) {
+          console.error("Could not save Tiny Teddy data:", error);
+          notify(error?.name === "QuotaExceededError" ? "Storage is full. Try removing large receipts." : "Could not save your data. Check browser storage settings.");
+          throw error;
+        }
+      }
+      function notify(message) {
+        const toast = $("#toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+      }
+      function dateInRange(date, start, end) { return date >= start && date <= end; }
+      function getWeekRange(date = new Date()) {
+        const start = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        const day = (start.getDay() + 6) % 7;
+        start.setDate(start.getDate() - day);
+        const end = new Date(start);
+        end.setDate(start.getDate() + 6);
+        return { start: localDateString(start), end: localDateString(end) };
+      }
+      function totals(transactions, start, end) {
+        return transactions.reduce((sum, txn) => {
+          if (transactionCurrency(txn) !== state.settings.currency || !dateInRange(txn.date, start, end)) return sum;
+          sum[txn.type] += Number(txn.amount) || 0;
+          sum.count[txn.type]++;
+          return sum;
+        }, { income: 0, expense: 0, count: { income: 0, expense: 0 } });
+      }
+      function monthRange(date = new Date()) {
+        return { start: localDateString(new Date(date.getFullYear(), date.getMonth(), 1)), end: localDateString(new Date(date.getFullYear(), date.getMonth() + 1, 0)) };
+      }
+      function periodExpenses(kind, start, end, category) {
+        return state.transactions.reduce((sum, txn) => {
+          if (txn.type !== "expense" || transactionCurrency(txn) !== state.settings.currency || !dateInRange(txn.date, start, end) || (category && txn.category !== category)) return sum;
+          return sum + (Number(txn.amount) || 0);
+        }, 0);
+      }
+      function persistAndRender() { saveState(); renderAll(); }
+      function applyTheme() {
+        document.documentElement.dataset.theme = state.settings.theme === "light" ? "light" : "dark";
+        $("#theme-setting").checked = state.settings.theme !== "light";
+        $("#theme-toggle").textContent = state.settings.theme === "light" ? "☾" : "☼";
+      }
+      function renderHeader() {
+        $("#today-label").textContent = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }).format(new Date());
+        $("#currency-pill").textContent = `${state.settings.currency} · ${currencyName(state.settings.currency)}`;
+        $("#budget-currency").textContent = state.settings.currency;
+      }
+      function currencyName(code) {
+        try { return new Intl.DisplayNames([navigator.language], { type: "currency" }).of(code) || code; }
+        catch { return code; }
+      }
+      function renderDashboard() {
+        const month = monthRange();
+        const week = getWeekRange();
+        const monthly = totals(state.transactions, month.start, month.end);
+        const weekly = totals(state.transactions, week.start, week.end);
+        const all = totals(state.transactions, "0000-01-01", "9999-12-31");
+        const otherCurrencies = new Set(state.transactions.map(transactionCurrency).filter(code => code !== state.settings.currency)).size;
+        $("#stat-balance").textContent = money(all.income - all.expense);
+        $("#balance-foot").textContent = otherCurrencies ? `Excludes ${otherCurrencies} other ${otherCurrencies === 1 ? "currency" : "currencies"}` : "Income minus expenses, all time";
+        $("#stat-income").textContent = money(monthly.income);
+        $("#income-foot").textContent = `${monthly.count.income} ${monthly.count.income === 1 ? "transaction" : "transactions"} this month`;
+        $("#stat-expense").textContent = money(monthly.expense);
+        $("#expense-foot").textContent = `${monthly.count.expense} ${monthly.count.expense === 1 ? "transaction" : "transactions"} this month`;
+        $("#stat-week").textContent = money(weekly.income - weekly.expense);
+        $("#week-foot").textContent = `${money(weekly.income)} in · ${money(weekly.expense)} out`;
+        $("#week-range").textContent = `${new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(parseDate(week.start))} – ${new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(parseDate(week.end))}`;
+        const monthBud = state.budgets.monthly;
+        $("#dashboard-budget").innerHTML = budgetProgressHtml("Monthly overall", monthBud.overall, monthly.expense, "monthly");
+        const categorySpending = {};
+        state.transactions.forEach(txn => {
+          if (txn.type === "expense" && transactionCurrency(txn) === state.settings.currency && dateInRange(txn.date, month.start, month.end)) categorySpending[txn.category] = (categorySpending[txn.category] || 0) + Number(txn.amount || 0);
+        });
+        const topCategories = Object.entries(categorySpending).sort((a, b) => b[1] - a[1]).slice(0, 4);
+        $("#dashboard-categories").innerHTML = topCategories.length
+          ? `<div class="card-subtitle" style="margin-bottom:8px">Top categories this month</div>${topCategories.map(([category, amount], i) => `<div class="category-row"><i class="dot" style="background:${palette[i % palette.length]}"></i><span>${escapeHtml(category)}</span><strong>${money(amount)}</strong></div>`).join("")}`
+          : `<div class="empty-state">No spending recorded this month</div>`;
+        $("#recent-list").innerHTML = state.transactions.slice().sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.createdAt || "").localeCompare(a.createdAt || "")).slice(0, 5).map(transactionRowHtml).join("") || `<div class="empty-state">No transactions yet. Your ledger is ready when you are. ✨</div>`;
+        $("#week-summary").innerHTML = comparisonHtml("Income", weekly.income, "teal") + comparisonHtml("Expenses", weekly.expense, "coral");
+        $("#week-summary").insertAdjacentHTML("beforeend", `<div class="compare-line"><span>Weekly net</span><strong>${money(weekly.income - weekly.expense)}</strong></div>`);
+        renderAlerts(monthly, month);
+        drawIncomeChart();
+      }
+      function comparisonHtml(label, amount, color) {
+        return `<div><div class="compare-line"><span>${label}</span><strong>${money(amount)}</strong></div><div class="progress ${color}"><span style="width:${amount ? 100 : 0}%"></span></div></div>`;
+      }
+      function budgetProgressHtml(label, budget, spent, type) {
+        if (!(Number(budget) > 0)) return `<div class="empty-state" style="padding:20px 0">No ${type} budget set yet. Add one to see progress.</div>`;
+        const pct = spent / budget * 100;
+        const status = pct >= 100 ? "over" : pct >= 80 ? "warn" : "ok";
+        const remaining = Math.max(0, budget - spent);
+        return `<div><div class="compare-line"><span>${label}</span><span class="budget-status ${status}">${pct >= 100 ? "Over budget" : pct >= 80 ? "Nearly there" : "On track"}</span></div><div class="progress ${status === "over" ? "coral" : status === "warn" ? "" : "teal"}"><span style="width:${Math.min(pct, 100)}%"></span></div><div class="compare-line" style="margin:7px 0 0"><span>${money(spent)} of ${money(budget)}</span><strong>${pct >= 100 ? `${money(spent - budget)} over` : `${money(remaining)} left`}</strong></div></div>`;
+      }
+      function renderAlerts(monthly, month) {
+        const alerts = [];
+        const b = state.budgets.monthly;
+        const overall = Number(b.overall) || 0;
+        if (overall > 0 && monthly.expense >= overall * .8) alerts.push({ over: monthly.expense >= overall, message: monthly.expense >= overall ? `Monthly spending is ${money(monthly.expense - overall)} over your overall budget.` : `You've used ${Math.floor(monthly.expense / overall * 100)}% of your monthly budget.` });
+        Object.entries(b.categories || {}).forEach(([category, amount]) => {
+          const limit = Number(amount) || 0;
+          if (!limit) return;
+          const spent = periodExpenses("monthly", month.start, month.end, category);
+          if (spent >= limit * .8) alerts.push({ over: spent >= limit, message: `${category}: ${spent >= limit ? `${money(spent - limit)} over` : `${Math.floor(spent / limit * 100)}% used`} your monthly category budget.` });
+        });
+        $("#dashboard-alerts").innerHTML = alerts.slice(0, 3).map(alert => `<div class="budget-alert ${alert.over ? "over" : ""}"><span>${alert.over ? "⚠" : "◉"}</span><span>${escapeHtml(alert.message)}</span></div>`).join("");
+      }
+      function transactionRowHtml(txn) {
+        const income = txn.type === "income";
+        return `<div class="transaction-row"><div class="transaction-icon">${income ? "🎤" : "🧾"}</div><div class="transaction-main"><b>${escapeHtml(txn.category || (income ? "Income" : "Expense"))}${txn.isRecurring ? " ↻" : ""}</b><small>${escapeHtml(txn.notes || (income ? "Income" : "Expense"))} · ${escapeHtml(txn.date || "")}</small></div><div class="transaction-amount ${income ? "income" : "expense"}">${income ? "+" : "−"}${money(txn.amount, transactionCurrency(txn))}</div></div>`;
+      }
+      function renderTransactions() {
+        const search = $("#transaction-search").value.trim().toLowerCase();
+        const filter = $("#transaction-filter").value;
+        const sort = $("#transaction-sort").value;
+        let txns = state.transactions.filter(txn => (filter === "all" || txn.type === filter) && (!search || `${txn.category} ${txn.notes} ${txn.currency}`.toLowerCase().includes(search)));
+        txns.sort((a, b) => sort === "largest" ? Number(b.amount) - Number(a.amount) : sort === "oldest" ? (a.date || "").localeCompare(b.date || "") : (b.date || "").localeCompare(a.date || ""));
+        $("#transaction-table").innerHTML = txns.map(txn => `<tr>
+          <td><strong>${escapeHtml(txn.category)}</strong>${txn.notes ? `<div class="card-subtitle">${escapeHtml(txn.notes)}</div>` : ""}${txn.isRecurring ? `<div class="card-subtitle">↻ ${escapeHtml(txn.recurringFrequency || "Recurring")}</div>` : ""}</td>
+          <td><span class="type-badge ${txn.type}">${txn.type === "income" ? "Income" : "Expense"}</span></td>
+          <td>${escapeHtml(txn.date)}</td><td><strong>${money(txn.amount, transactionCurrency(txn))}</strong></td>
+          <td>${txn.receipt ? `<button class="button small" data-receipt="${escapeHtml(txn.id)}">View image</button>` : "—"}</td>
+          <td><div class="table-actions"><button data-edit="${escapeHtml(txn.id)}" aria-label="Edit transaction">Edit</button><button data-delete="${escapeHtml(txn.id)}" aria-label="Delete transaction">Delete</button></div></td>
+        </tr>`).join("");
+        $("#transaction-empty").classList.toggle("hidden", txns.length > 0);
+      }
+      function budgetFieldsHtml(type) {
+        const budget = state.budgets[type];
+        const cats = state.categories.expense;
+        const range = type === "weekly" ? getWeekRange() : monthRange();
+        const spent = periodExpenses(type, range.start, range.end);
+        const overall = Number(budget.overall) || 0;
+        return `<div class="budget-input-row overall"><label>Overall ${type} limit<div class="budget-usage">${overall > 0 ? `<div class="progress ${spent >= overall ? "coral" : spent >= overall * .8 ? "" : "teal"}"><span style="width:${Math.min(spent / overall * 100, 100)}%"></span></div><small>${money(spent)} spent of ${money(overall)}</small>` : `<small>No budget set · ${money(spent)} spent so far</small>`}</div></label><input type="number" min="0" step="0.01" value="${overall}" data-budget-overall="${type}" aria-label="Overall ${type} budget"></div>
+          ${cats.map(category => {
+            const limit = Number(budget.categories[category]) || 0;
+            const categorySpent = periodExpenses(type, range.start, range.end, category);
+            const pct = limit > 0 ? categorySpent / limit * 100 : 0;
+            return `<div class="budget-input-row"><label>${escapeHtml(category)}${limit > 0 ? `<div class="budget-usage"><div class="progress ${pct >= 100 ? "coral" : pct >= 80 ? "" : "teal"}"><span style="width:${Math.min(pct, 100)}%"></span></div><small>${money(categorySpent)} of ${money(limit)} used</small></div>` : ""}</label><input type="number" min="0" step="0.01" value="${limit}" data-budget-category="${escapeHtml(category)}" data-budget-type="${type}" aria-label="${escapeHtml(category)} ${type} budget"></div>`;
+          }).join("")}`;
+      }
+      function renderBudgets() {
+        $("#weekly-budget-fields").innerHTML = budgetFieldsHtml("weekly");
+        $("#monthly-budget-fields").innerHTML = budgetFieldsHtml("monthly");
+        const month = monthRange();
+        const spent = periodExpenses("monthly", month.start, month.end);
+        const budget = Number(state.budgets.monthly.overall) || 0;
+        let overview = budgetProgressHtml("Overall monthly budget", budget, spent, "monthly");
+        state.categories.expense.forEach(category => {
+          const limit = Number(state.budgets.monthly.categories[category]) || 0;
+          if (limit > 0) overview += `<div style="margin-top:18px">${budgetProgressHtml(category, limit, periodExpenses("monthly", month.start, month.end, category), "monthly")}</div>`;
+        });
+        $("#budget-overview").innerHTML = overview;
+      }
+      function monthPoints(count) {
+        const now = new Date();
+        return Array.from({ length: count }, (_, i) => {
+          const date = new Date(now.getFullYear(), now.getMonth() - (count - 1 - i), 1);
+          return { label: new Intl.DateTimeFormat(undefined, { month: "short" }).format(date), start: localDateString(date), end: localDateString(new Date(date.getFullYear(), date.getMonth() + 1, 0)) };
+        });
+      }
+      function destroyChart(key) { if (charts[key]) { charts[key].destroy(); delete charts[key]; } }
+      function chartColors() {
+        const style = getComputedStyle(document.documentElement);
+        return { text: style.getPropertyValue("--muted").trim(), grid: style.getPropertyValue("--line").trim(), teal: style.getPropertyValue("--teal").trim(), coral: style.getPropertyValue("--coral").trim(), purple: style.getPropertyValue("--purple").trim() };
+      }
+      function drawIncomeChart() {
+        const points = monthPoints(Number($("#dashboard-period").value || 6));
+        const totalsByMonth = points.map(point => totals(state.transactions, point.start, point.end));
+        renderBarChart("income-chart", "income", points.map(point => point.label), totalsByMonth.map(row => row.income), totalsByMonth.map(row => row.expense));
+      }
+      function drawMonthlyChart() {
+        const points = monthPoints(6);
+        const values = points.map(point => totals(state.transactions, point.start, point.end));
+        renderBarChart("monthly-chart", "monthly", points.map(point => point.label), values.map(row => row.income), values.map(row => row.expense));
+      }
+      function renderBarChart(canvasId, key, labels, income, expense) {
+        const canvas = document.getElementById(canvasId);
+        const colors = chartColors();
+        destroyChart(key);
+        if (window.Chart) {
+          charts[key] = new Chart(canvas, {
+            type: "bar",
+            data: { labels, datasets: [
+              { label: "Income", data: income, backgroundColor: colors.teal, borderRadius: 5, maxBarThickness: 23 },
+              { label: "Expenses", data: expense, backgroundColor: colors.coral, borderRadius: 5, maxBarThickness: 23 }
+            ] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: colors.text, usePointStyle: true, boxWidth: 7, font: { family: "DM Sans", size: 10 } } }, tooltip: { callbacks: { label: context => `${context.dataset.label}: ${money(context.raw)}` } } }, scales: { x: { grid: { display: false }, ticks: { color: colors.text, font: { size: 10 } } }, y: { beginAtZero: true, grid: { color: colors.grid }, ticks: { color: colors.text, font: { size: 9 }, callback: value => Number(value).toLocaleString() } } } }
+          });
+        } else {
+          drawFallbackBars(canvas, labels, income, expense, colors);
+        }
+      }
+      function drawFallbackBars(canvas, labels, income, expense, colors) {
+        const ctx = canvas.getContext("2d");
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(1, rect.width * dpr);
+        canvas.height = Math.max(1, rect.height * dpr);
+        ctx.scale(dpr, dpr);
+        const width = rect.width, height = rect.height, pad = { l: 36, r: 8, t: 12, b: 30 };
+        ctx.clearRect(0, 0, width, height);
+        const max = Math.max(1, ...income, ...expense) * 1.12;
+        ctx.font = "10px DM Sans, sans-serif";
+        ctx.fillStyle = colors.text;
+        for (let tick = 0; tick <= 4; tick++) {
+          const y = pad.t + (height - pad.t - pad.b) * tick / 4;
+          ctx.strokeStyle = colors.grid; ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(width - pad.r, y); ctx.stroke();
+          ctx.fillText(Math.round(max * (4 - tick) / 4).toLocaleString(), 0, y + 3);
+        }
+        const step = (width - pad.l - pad.r) / labels.length;
+        labels.forEach((label, i) => {
+          const group = step * .58, bar = group / 2.5, start = pad.l + step * i + (step - group) / 2;
+          [[income[i], colors.teal, start], [expense[i], colors.coral, start + bar * 1.25]].forEach(([value, color, x]) => {
+            const h = (height - pad.t - pad.b) * value / max;
+            ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(x, height - pad.b - h, bar, h, 3); ctx.fill();
+          });
+          ctx.fillStyle = colors.text; ctx.textAlign = "center"; ctx.fillText(label, pad.l + step * (i + .5), height - 9);
+        });
+      }
+      function renderReports() {
+        const range = monthRange();
+        const month = totals(state.transactions, range.start, range.end);
+        $("#report-income").textContent = money(month.income);
+        $("#report-expense").textContent = money(month.expense);
+        $("#report-net").textContent = money(month.income - month.expense);
+        drawMonthlyChart();
+        const byCategory = {};
+        state.transactions.forEach(txn => {
+          if (txn.type === "expense" && transactionCurrency(txn) === state.settings.currency && dateInRange(txn.date, range.start, range.end)) byCategory[txn.category] = (byCategory[txn.category] || 0) + Number(txn.amount || 0);
+        });
+        const entries = Object.entries(byCategory).sort((a, b) => b[1] - a[1]);
+        const canvas = $("#category-chart");
+        destroyChart("category");
+        if (window.Chart && entries.length) {
+          charts.category = new Chart(canvas, { type: "doughnut", data: { labels: entries.map(([name]) => name), datasets: [{ data: entries.map(([, amount]) => amount), backgroundColor: entries.map((_, i) => palette[i % palette.length]), borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: "68%", plugins: { legend: { display: false }, tooltip: { callbacks: { label: context => `${context.label}: ${money(context.raw)}` } } } } });
+        } else {
+          const ctx = canvas.getContext("2d"), rect = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+          canvas.width = Math.max(1, rect.width * dpr); canvas.height = Math.max(1, rect.height * dpr); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, rect.width, rect.height);
+          if (entries.length) {
+            const total = entries.reduce((sum, [, value]) => sum + value, 0), cx = rect.width / 2, cy = rect.height / 2, radius = Math.min(cx, cy) * .78;
+            let start = -Math.PI / 2;
+            entries.forEach(([, value], i) => { const end = start + value / total * Math.PI * 2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, radius, start, end); ctx.closePath(); ctx.fillStyle = palette[i % palette.length]; ctx.fill(); start = end; });
+            ctx.beginPath(); ctx.arc(cx, cy, radius * .58, 0, Math.PI * 2); ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--panel"); ctx.fill();
+            ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--text"); ctx.textAlign = "center"; ctx.font = "bold 13px DM Sans"; ctx.fillText(money(total), cx, cy + 4);
+          } else {
+            ctx.fillStyle = chartColors().text; ctx.textAlign = "center"; ctx.font = "12px DM Sans"; ctx.fillText("No expenses to show", rect.width / 2, rect.height / 2);
+          }
+        }
+        $("#report-category-legend").innerHTML = entries.map(([name, amount], i) => `<div class="category-row"><i class="dot" style="background:${palette[i % palette.length]}"></i><span>${escapeHtml(name)}</span><strong>${money(amount)}</strong></div>`).join("") || `<div class="empty-state">No category spending this month</div>`;
+      }
+      function renderCategoryOptions(selected) {
+        const type = $("#transaction-type").value;
+        const categories = state.categories[type];
+        $("#transaction-category").innerHTML = categories.map(category => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`).join("");
+        if (selected && categories.includes(selected)) $("#transaction-category").value = selected;
+      }
+      function renderSettings() {
+        $("#default-currency").value = state.settings.currency;
+        $("#category-settings").innerHTML = ["income", "expense"].map(type => `<div class="card-subtitle" style="margin:7px 0 2px">${type === "income" ? "Income" : "Expense"} categories</div>${state.categories[type].map(name => `<div class="category-chip"><span>${escapeHtml(name)}</span><button data-remove-category="${escapeHtml(name)}" data-category-type="${type}" aria-label="Remove ${escapeHtml(name)}">×</button></div>`).join("")}`).join("");
+        const json = JSON.stringify(state);
+        $("#storage-used").textContent = `${(new Blob([json]).size / 1024).toFixed(1)} KB of browser storage (receipts included)`;
+      }
+      function renderAll() {
+        applyTheme();
+        renderHeader();
+        renderDashboard();
+        renderTransactions();
+        renderBudgets();
+        renderReports();
+        renderSettings();
+      }
+      function showView(name) {
+        $$(".nav-link").forEach(button => button.classList.toggle("active", button.dataset.view === name));
+        $$(".view").forEach(section => section.classList.toggle("active", section.id === `view-${name}`));
+        const titles = { dashboard: "Your money, at a glance", transactions: "Your transactions", budgets: "Plan with confidence", reports: "The bigger picture", settings: "Make it yours" };
+        $("#page-title").textContent = titles[name] || titles.dashboard;
+        if (name === "reports") renderReports();
+      }
+      function openModal(txn) {
+        $("#transaction-form").reset();
+        $("#edit-id").value = txn?.id || "";
+        $("#modal-title").textContent = txn ? "Edit transaction" : "Add transaction";
+        $("#transaction-type").value = txn?.type || "income";
+        renderCategoryOptions(txn?.category);
+        $("#transaction-amount").value = txn?.amount ?? "";
+        $("#transaction-currency").value = txn ? transactionCurrency(txn) : state.settings.currency;
+        $("#transaction-date").value = txn?.date || today();
+        $("#transaction-notes").value = txn?.notes || "";
+        $("#recurring-frequency").value = txn?.recurringFrequency || "";
+        currentReceipt = txn?.receipt || "";
+        $("#receipt-preview").src = currentReceipt;
+        $("#receipt-preview").classList.toggle("hidden", !currentReceipt);
+        $("#transaction-modal").classList.add("open");
+        $("#transaction-amount").focus();
+      }
+      function closeModal() { $("#transaction-modal").classList.remove("open"); currentReceipt = ""; }
+      function nextOccurrence(date, frequency) {
+        const next = parseDate(date);
+        if (frequency === "weekly") next.setDate(next.getDate() + 7);
+        else {
+          const day = next.getDate(), month = next.getMonth();
+          next.setDate(1); next.setMonth(month + 1);
+          next.setDate(Math.min(day, new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate()));
+        }
+        return localDateString(next);
+      }
+      function materializeRecurring() {
+        const anchors = state.transactions.filter(txn => txn.isRecurring && !txn.recurringSeriesId && txn.recurringFrequency);
+        let changed = false;
+        for (const anchor of anchors) {
+          let last = anchor.date;
+          let guard = 0;
+          while (last < today() && guard++ < 600) {
+            const date = nextOccurrence(last, anchor.recurringFrequency);
+            if (date > today()) break;
+            const key = `${anchor.id}:${date}`;
+            if (!state.transactions.some(txn => txn.recurringKey === key)) {
+              state.transactions.push({ ...anchor, id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`, date, createdAt: new Date().toISOString(), recurringSeriesId: anchor.id, recurringKey: key });
+              changed = true;
+            }
+            last = date;
+          }
+        }
+        if (changed) saveState();
+      }
+      function deleteTransaction(id) {
+        const txn = state.transactions.find(item => item.id === id);
+        if (!txn) return;
+        if (txn.isRecurring && !txn.recurringSeriesId && !txn.recurringKey) {
+          const removeSeries = confirm("Delete this recurring series and all of its generated entries?");
+          if (!removeSeries) return;
+          state.transactions = state.transactions.filter(item => item.id !== id && item.recurringSeriesId !== id);
+        } else {
+          if (!confirm("Delete this transaction?")) return;
+          state.transactions = state.transactions.filter(item => item.id !== id);
+        }
+        persistAndRender();
+        notify("Transaction deleted.");
+      }
+      function toCsv(value) {
+        const text = String(value ?? "");
+        return `"${text.replace(/"/g, '""')}"`;
+      }
+      function download(filename, content, type) {
+        const url = URL.createObjectURL(new Blob([content], { type }));
+        const link = document.createElement("a");
+        link.href = url; link.download = filename; document.body.append(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      function exportCsv() {
+        const header = ["id", "type", "amount", "currency", "category", "date", "notes", "receipt", "isRecurring", "recurringFrequency", "createdAt"];
+        const rows = state.transactions.map(txn => header.map(key => toCsv(txn[key])).join(","));
+        download("tiny-teddy-transactions.csv", "\uFEFF" + [header.join(","), ...rows].join("\r\n"), "text/csv;charset=utf-8");
+        notify("CSV exported.");
+      }
+      function exportPdf() {
+        if (window.jspdf?.jsPDF) {
+          const doc = new window.jspdf.jsPDF({ unit: "pt", format: "a4" });
+          const margin = 44;
+          let y = 52;
+          doc.setFont("helvetica", "bold"); doc.setFontSize(18); doc.text("Tiny Teddy Entertainment Budget", margin, y);
+          y += 24; doc.setFont("helvetica", "normal"); doc.setFontSize(10);
+          doc.text(`Created ${new Date().toLocaleDateString()} · Default currency: ${state.settings.currency}`, margin, y);
+          y += 27;
+          doc.setFont("helvetica", "bold");
+          doc.text("Date", margin, y); doc.text("Type / category", margin + 72, y); doc.text("Notes", margin + 230, y); doc.text("Amount", 500, y, { align: "right" });
+          y += 7; doc.setDrawColor(180); doc.line(margin, y, 550, y); y += 17;
+          doc.setFont("helvetica", "normal");
+          const rows = state.transactions.slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+          rows.forEach(txn => {
+            if (y > 770) { doc.addPage(); y = 50; }
+            const notes = doc.splitTextToSize(String(txn.notes || "—").replace(/[^\x20-\x7E]/g, ""), 150);
+            doc.text(String(txn.date || "").slice(0, 10), margin, y);
+            doc.text(`${txn.type}: ${String(txn.category || "").slice(0, 24)}`.replace(/[^\x20-\x7E]/g, ""), margin + 72, y);
+            doc.text(notes[0] || "—", margin + 230, y);
+            doc.text(`${transactionCurrency(txn)} ${Number(txn.amount || 0).toFixed(2)}`, 500, y, { align: "right" });
+            y += 17;
+            for (let i = 1; i < notes.length; i++) { doc.text(notes[i], margin + 230, y); y += 13; }
+          });
+          if (!rows.length) doc.text("No transactions recorded yet.", margin, y);
+          doc.save("tiny-teddy-budget-report.pdf");
+          notify("PDF report downloaded.");
+        } else {
+          const printWindow = window.open("", "_blank");
+          if (!printWindow) { notify("Allow pop-ups to print or save your report as PDF."); return; }
+          const rows = state.transactions.map(txn => `<tr><td>${escapeHtml(txn.date)}</td><td>${escapeHtml(txn.type)}</td><td>${escapeHtml(txn.category)}</td><td>${escapeHtml(txn.notes || "")}</td><td>${escapeHtml(money(txn.amount, transactionCurrency(txn)))}</td></tr>`).join("");
+          printWindow.document.write(`<!doctype html><html><head><title>Tiny Teddy Budget Report</title><style>body{font:14px Arial,sans-serif;padding:32px;color:#222}h1{font-size:22px}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #ddd;padding:9px;text-align:left}th{background:#f4f1f8}</style></head><body><h1>Tiny Teddy Entertainment Budget</h1><p>Created ${new Date().toLocaleDateString()} · Default currency: ${escapeHtml(state.settings.currency)}</p><table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Notes</th><th>Amount</th></tr></thead><tbody>${rows || "<tr><td colspan=5>No transactions recorded yet.</td></tr>"}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);
+          printWindow.document.close();
+        }
+      }
+      function exportJson() {
+        download("tiny-teddy-backup.json", JSON.stringify(state, null, 2), "application/json");
+        notify("Backup exported.");
+      }
+      function validBackup(data) {
+        return data && Array.isArray(data.transactions) && data.settings && data.budgets && data.categories && Array.isArray(data.categories.income) && Array.isArray(data.categories.expense);
+      }
+      function importJson(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            if (!validBackup(data)) throw new Error("This file is not a Tiny Teddy backup.");
+            if (!confirm("Import this backup and replace the data currently on this device?")) return;
+            state = {
+              ...freshDefaults(), ...data,
+              settings: { ...freshDefaults().settings, ...data.settings },
+              budgets: { weekly: { overall: 0, categories: {}, ...data.budgets.weekly }, monthly: { overall: 0, categories: {}, ...data.budgets.monthly } }
+            };
+            persistAndRender();
+            notify("Backup imported.");
+          } catch (error) {
+            console.error("Could not import backup:", error);
+            notify(error.message || "Could not read this backup.");
+          } finally { $("#import-json").value = ""; }
+        };
+        reader.onerror = () => notify("Could not read the selected file.");
+        reader.readAsText(file);
+      }
+      function updateRecurring(txn) {
+        state.transactions.push(txn);
+        if (txn.isRecurring && txn.date <= today()) materializeRecurring();
+      }
+      $("#today-label").textContent = "";
+      $("#add-transaction").addEventListener("click", () => openModal());
+      $("#quick-add").addEventListener("click", () => { showView("transactions"); openModal(); });
+      $("#close-modal").addEventListener("click", closeModal);
+      $("#cancel-modal").addEventListener("click", closeModal);
+      $("#transaction-modal").addEventListener("click", event => { if (event.target === $("#transaction-modal")) closeModal(); });
+      document.addEventListener("keydown", event => { if (event.key === "Escape") closeModal(); });
+      $("#transaction-type").addEventListener("change", () => renderCategoryOptions());
+      $("#transaction-receipt").addEventListener("change", event => {
+        const file = event.target.files[0];
+        if (!file) return;
+        if (!file.type.startsWith("image/")) { notify("Please choose an image file."); event.target.value = ""; return; }
+        if (file.size > 2 * 1024 * 1024) { notify("Receipt images must be 2 MB or smaller."); event.target.value = ""; return; }
+        const reader = new FileReader();
+        reader.onload = () => { currentReceipt = reader.result; $("#receipt-preview").src = currentReceipt; $("#receipt-preview").classList.remove("hidden"); };
+        reader.onerror = () => notify("Could not read this receipt image.");
+        reader.readAsDataURL(file);
+      });
+      $("#transaction-form").addEventListener("submit", event => {
+        event.preventDefault();
+        const amount = Number($("#transaction-amount").value);
+        const currency = $("#transaction-currency").value.trim().toUpperCase();
+        if (!Number.isFinite(amount) || amount <= 0 || !/^[A-Z]{3}$/.test(currency)) { notify("Enter an amount above zero and a three-letter currency code."); return; }
+        const id = $("#edit-id").value;
+        const existing = state.transactions.find(txn => txn.id === id);
+        const frequency = $("#recurring-frequency").value;
+        const txn = {
+          id: existing?.id || (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`),
+          type: $("#transaction-type").value,
+          amount,
+          currency,
+          category: $("#transaction-category").value,
+          date: $("#transaction-date").value,
+          notes: $("#transaction-notes").value.trim(),
+          receipt: currentReceipt,
+          isRecurring: Boolean(frequency),
+          recurringFrequency: frequency || "",
+          createdAt: existing?.createdAt || new Date().toISOString()
+        };
+        if (existing?.recurringSeriesId) {
+          txn.recurringSeriesId = existing.recurringSeriesId;
+          txn.recurringKey = existing.recurringKey;
+        } else if (existing?.recurringKey) {
+          txn.recurringKey = existing.recurringKey;
+          txn.recurringSeriesId = existing.recurringSeriesId;
+        }
+        if (existing) state.transactions[state.transactions.indexOf(existing)] = txn;
+        else updateRecurring(txn);
+        persistAndRender();
+        closeModal();
+        notify(existing ? "Transaction updated." : "Transaction saved.");
+      });
+      $$(".nav-link").forEach(button => button.addEventListener("click", () => showView(button.dataset.view)));
+      $$("[data-goto]").forEach(button => button.addEventListener("click", () => showView(button.dataset.goto)));
+      ["transaction-search", "transaction-filter", "transaction-sort"].forEach(id => $(`#${id}`).addEventListener("input", renderTransactions));
+      $("#transaction-table").addEventListener("click", event => {
+        const editId = event.target.closest("[data-edit]")?.dataset.edit;
+        const deleteId = event.target.closest("[data-delete]")?.dataset.delete;
+        const receiptId = event.target.closest("[data-receipt]")?.dataset.receipt;
+        if (editId) { const txn = state.transactions.find(item => item.id === editId); if (txn) openModal(txn); }
+        if (deleteId) deleteTransaction(deleteId);
+        if (receiptId) {
+          const txn = state.transactions.find(item => item.id === receiptId);
+          if (txn?.receipt) { const win = window.open(); if (win) { win.document.write(`<img src="${txn.receipt}" alt="Receipt" style="max-width:100%;height:auto">`); win.document.close(); } else notify("Allow pop-ups to view receipts."); }
+        }
+      });
+      $("#dashboard-period").addEventListener("change", drawIncomeChart);
+      $$("[data-save-budget]").forEach(button => button.addEventListener("click", () => {
+        const type = button.dataset.saveBudget;
+        const overall = Number($(`[data-budget-overall="${type}"]`).value);
+        if (!Number.isFinite(overall) || overall < 0) { notify("Budget amounts must be zero or more."); return; }
+        const categories = {};
+        $$(`[data-budget-type="${type}"]`).forEach(input => {
+          const value = Number(input.value);
+          if (!Number.isFinite(value) || value < 0) return;
+          if (value > 0) categories[input.dataset.budgetCategory] = value;
+        });
+        state.budgets[type] = { overall, categories };
+        persistAndRender();
+        notify(`${type === "weekly" ? "Weekly" : "Monthly"} budget saved.`);
+      }));
+      $("#theme-toggle").addEventListener("click", () => { state.settings.theme = state.settings.theme === "light" ? "dark" : "light"; persistAndRender(); });
+      $("#theme-setting").addEventListener("change", event => { state.settings.theme = event.target.checked ? "dark" : "light"; persistAndRender(); });
+      $("#save-settings").addEventListener("click", () => {
+        const currency = $("#default-currency").value.trim().toUpperCase();
+        if (!/^[A-Z]{3}$/.test(currency)) { notify("Enter a valid three-letter currency code."); return; }
+        state.settings.currency = currency;
+        persistAndRender();
+        notify("Preferences saved.");
+      });
+      $("#add-category").addEventListener("click", () => {
+        const type = $("#new-category-type").value, name = $("#new-category-name").value.trim();
+        if (!name) { notify("Enter a category name first."); return; }
+        if (state.categories[type].some(item => item.toLowerCase() === name.toLowerCase())) { notify("That category already exists."); return; }
+        state.categories[type].push(name);
+        $("#new-category-name").value = "";
+        persistAndRender();
+        notify("Category added.");
+      });
+      $("#category-settings").addEventListener("click", event => {
+        const button = event.target.closest("[data-remove-category]");
+        if (!button) return;
+        const { removeCategory: name, categoryType: type } = button.dataset;
+        if (state.categories[type].length <= 1) { notify("Keep at least one category."); return; }
+        if (!confirm(`Remove "${name}" from your category list? Existing transactions will keep this category.`)) return;
+        state.categories[type] = state.categories[type].filter(item => item !== name);
+        delete state.budgets.weekly.categories[name];
+        delete state.budgets.monthly.categories[name];
+        persistAndRender();
+        notify("Category removed.");
+      });
+      $("#export-csv").addEventListener("click", exportCsv);
+      $("#export-pdf").addEventListener("click", exportPdf);
+      $("#export-json").addEventListener("click", exportJson);
+      $("#import-json").addEventListener("change", event => { if (event.target.files[0]) importJson(event.target.files[0]); });
+      $("#clear-data").addEventListener("click", () => {
+        if (!confirm("This will permanently clear all Tiny Teddy data in this browser. Continue?")) return;
+        state = freshDefaults();
+        persistAndRender();
+        showView("dashboard");
+        notify("All data cleared. Your workspace is fresh.");
+      });
+      let resizeTimer;
+      window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if ($("#view-dashboard").classList.contains("active")) drawIncomeChart(); if ($("#view-reports").classList.contains("active")) renderReports(); }, 160); });
+      materializeRecurring();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
